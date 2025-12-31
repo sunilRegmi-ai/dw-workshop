@@ -21,8 +21,14 @@ def run_etl():
     })
 
     # 2. Load to ODS
-    df.to_sql("ods_weather", engine, if_exists="replace", index=False)
-
+    with engine.begin() as conn:
+        df.to_sql(
+            "ods_weather",
+            conn,
+            if_exists="replace",
+            index=False,
+            method="multi"
+        )
     # 3. Transformation to Star Schema
     with engine.begin() as conn:
         # Update Dimensions
